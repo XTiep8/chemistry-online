@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đăng Nhập - Hóa Học Online</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+        }
+        .btn-login {
+            padding: 14px 40px;
+            font-size: 1.3rem;
+            border-radius: 50px;
+            font-weight: 600;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            transition: all 0.3s;
+        }
+        .btn-login:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        .form-control {
+            border-radius: 15px;
+            padding: 14px 20px;
+            font-size: 1.1rem;
+        }
+        .input-group-text {
+            border-radius: 15px 0 0 15px;
+            background: transparent;
+        }
+        .password-toggle {
+            cursor: pointer;
+            border-radius: 0 15px 15px 0;
+        }
+        .back-home {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .back-home:hover {
+            color: #ddd;
+        }
+    </style>
+</head>
+<body class="d-flex align-items-center">
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5"> <!-- Tăng từ col-lg-4 lên col-lg-5 để to bằng register -->
+            <div class="login-card p-5">
+                <div class="text-center mb-4">
+                    <i class="bi bi-flask display-1" style="background: linear-gradient(45deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i>
+                    <h2 class="mt-3 fw-bold">Đăng Nhập</h2>
+                    <p class="text-muted">Chào mừng quay lại!</p>
+                </div>
+
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <input type="text" id="username" class="form-control form-control-lg" placeholder="Tên đăng nhập" required>
+                    </div>
+                    <div class="mb-4">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                            <input type="password" id="password" class="form-control form-control-lg" placeholder="Mật khẩu" required>
+                            <span class="input-group-text password-toggle" onclick="togglePassword()">
+                                <i class="bi bi-eye" id="toggleIcon"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-login text-white w-100">
+                        <i class="bi bi-box-arrow-in-right me-2"></i> Đăng Nhập
+                    </button>
+                </form>
+
+                <div class="text-center mt-4">
+                    <p class="mb-2">Chưa có tài khoản?</p>
+                    <a href="/register" class="text-primary fw-bold fs-5">Đăng ký ngay</a>
+                </div>
+
+                <div class="text-center mt-4">
+                    <a href="/" class="back-home">
+                        <i class="bi bi-arrow-left me-2"></i>Quay về trang chủ
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePassword() {
+        const passwordField = document.getElementById('password');
+        const toggleIcon = document.getElementById('toggleIcon');
+        if (passwordField.type === 'password') {
+            passwordField.type = 'text';
+            toggleIcon.classList.remove('bi-eye');
+            toggleIcon.classList.add('bi-eye-slash');
+        } else {
+            passwordField.type = 'password';
+            toggleIcon.classList.remove('bi-eye-slash');
+            toggleIcon.classList.add('bi-eye');
+        }
+    }
+
+    document.getElementById('loginForm').onsubmit = async (e) => {
+        e.preventDefault();
+
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+
+        console.log("Đang gửi login:", { username, password }); // <-- CHECK CÁI NÀY TRONG CONSOLE!!!
+
+        const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                username: username,   // <-- ĐẢM BẢO LÀ "username"
+                password: password    // <-- ĐẢM BẢO LÀ "password"
+            })
+        });
+
+        const data = await res.json();
+        console.log("Phản hồi từ server:", data); // <-- CHECK CÁI NÀY NỮA!!!
+
+        if (res.ok) {
+            localStorage.setItem('token', data.token);
+            alert('Đăng nhập thành công!');
+            location.href = '/dashboard';
+        } else {
+            alert('Sai tên đăng nhập hoặc mật khẩu!');
+        }
+    };
+</script>
+</body>
+</html>
